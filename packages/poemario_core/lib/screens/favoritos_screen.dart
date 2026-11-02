@@ -15,7 +15,7 @@ import 'autor_screen.dart';
 /// Saved poems, grouped by author.
 ///
 /// The grouping helper that was duplicated here and in the index screen is
-/// gone; favourites arrive in anthology order and are grouped with a single
+/// gone; favourites arrive in the index's order and are grouped with a single
 /// pass that preserves it, so the two screens can no longer disagree about
 /// ordering.
 class FavoritosScreen extends StatelessWidget {

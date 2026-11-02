@@ -52,6 +52,33 @@ void main() {
       expect(favoritos.favoritos.map((p) => p.id), ['a0-p0', 'a2-p0']);
     });
 
+    test('favourites follow the index order, not the order of the file',
+        () async {
+      Map<String, dynamic> poema(String id, String autor, String titulo) => {
+            'id': id,
+            'autor': autor,
+            'titulo': titulo,
+            'texto': 'un verso',
+          };
+      final anthology = await cargarDesdeAssetFalso([
+        poema('z-b', 'Zeta', 'Beta'),
+        poema('a-b', 'Alfa', 'Beta'),
+        poema('z-a', 'Zeta', 'Alfa'),
+        poema('a-a', 'Alfa', 'Alfa'),
+      ], configPrueba.compararTitulos);
+      final prefs = await preferenciasDePrueba({
+        'favoritos_v2': ['z-b', 'a-b', 'z-a', 'a-a'],
+        'esquema_prefs': 2,
+      });
+
+      final favoritos = FavoritosProvider(anthology: anthology, prefs: prefs);
+
+      expect(
+        favoritos.favoritos.map((p) => p.id),
+        ['a-a', 'a-b', 'z-a', 'z-b'],
+      );
+    });
+
     test('a corrupt stored list does not crash construction', () async {
       final anthology = await anthologyDePrueba();
       final prefs = await preferenciasDePrueba({

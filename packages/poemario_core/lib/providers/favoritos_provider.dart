@@ -32,9 +32,14 @@ class FavoritosProvider extends ChangeNotifier {
             .where((id) => anthology.porId(id) != null)
             .toSet();
 
-  /// Saved poems in anthology order.
-  List<Poema> get favoritos =>
-      [for (final p in _anthology.poemas) if (_ids.contains(p.id)) p];
+  /// Saved poems in the index's order: authors sorted, then each author's
+  /// titles. [Anthology.poemas] keeps the order of the file, which isn't
+  /// alphabetical.
+  List<Poema> get favoritos => [
+        for (final autor in _anthology.autores)
+          for (final p in _anthology.porAutor[autor]!)
+            if (_ids.contains(p.id)) p,
+      ];
 
   int get total => _ids.length;
 
