@@ -13,7 +13,8 @@ apps/es/                  Antología Poética (Spanish) — the shipping app
 apps/en/                  English anthology — not yet released
 ```
 
-The Spanish app is live on Play at 1.0.7+9. The repo was just restructured from
+The Spanish app is live on Play at 1.1.0+10 (tag `es-v1.1.0+10`); its iOS
+update is in progress, see `docs/app-store-es.md`. The repo was just restructured from
 a single Flutter project into this layout, and the code has never been run
 against a compiler before now, so syntax slips and wrong test expectations are
 expected. Real users' data is at stake — see "Rules" below.
