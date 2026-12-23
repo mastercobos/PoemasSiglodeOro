@@ -317,6 +317,33 @@ def _elaguer(n):
             _elaguer(e)
 
 
+LETTRINE = '\x0e'  # marks a drop cap printed as a picture, before its letter
+
+
+def _lettrine_image(n):
+    """The letter of a drop cap set as a picture (Florian's 1838 Fables): it
+    is only in the image's alt text."""
+    alt = (n.attrs.get('alt') or '').strip() if n.tag == 'img' else ''
+    return alt if len(alt) == 1 and alt.isupper() else None
+
+
+def _reparer_lettrine(texte):
+    """Undoes the layout around a picture drop cap: the letter goes back on
+    its word, the first verse loses the false stanza break after it, and a
+    verse the edition wrapped for lack of room (it goes on in lower case,
+    where these editions capitalise every verse) is one line again."""
+    if LETTRINE not in texte:
+        return texte
+    texte = re.sub(LETTRINE + r'Ô\s*', 'Ô ', texte)
+    # The text sometimes repeats the pictured letter ("C" + "contraint").
+    texte = re.sub(LETTRINE + r'(.)\s*(\w?)',
+                   lambda m: m[1] if m[2] == m[1].lower() else m[1] + m[2], texte)
+    premier, coupe, reste = texte.partition('\n\n')
+    if coupe and '\n' not in premier:
+        texte = premier + '\n' + reste
+    return re.sub(r'\n(?=[a-zà-öø-ÿœ])', ' ', texte)
+
+
 def _lignes_de(n, sauts_bruts=False):
     """Text of a poem block, with <br> as newlines and <p> as stanza breaks.
     With sauts_bruts, raw newlines in the text are line breaks too (verse
@@ -329,6 +356,9 @@ def _lignes_de(n, sauts_bruts=False):
             return
         if x.tag == 'br':
             morceaux.append('\n')
+            return
+        if lettre := _lettrine_image(x):
+            morceaux.append(LETTRINE + lettre)
             return
         if x.classes & {'pagenum', 'ws-pagenum'}:
             return
@@ -349,6 +379,7 @@ ESPACES = re.compile(r'[ \t         ]+')
 
 def normaliser(texte):
     """One verse per line, one blank line between stanzas, spelling untouched."""
+    texte = re.sub(LETTRINE + r'(.)\s*', LETTRINE + r'\1', texte)
     texte = texte.replace('\r', '').replace('​', '').replace('﻿', '')
     lignes = []
     for l in texte.split('\n'):
@@ -639,7 +670,7 @@ def segments(racine, titres_centres=False, separer_blocs=False, reprise_numerote
         segs = _vers_sans_balise(racine)
     sortie = []
     for titre, blocs, pages in segs:
-        texte = recoudre(blocs)
+        texte = _reparer_lettrine(recoudre(blocs))
         if not texte:
             continue
         pages = sorted(pages)

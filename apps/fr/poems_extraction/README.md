@@ -61,12 +61,20 @@ The poems set aside as unproofread, with their scan pages, are dumped to
   Fontaine) is kept, `&` included. Only layout and typography are normalised:
   one verse per line, a blank line between stanzas, French non-breaking
   spaces before `; : ! ?` kept, the long s (ſ) printed as s, a drop-cap
-  opening word ("LE Roy") in normal case, titles printed in capitals set in
+  opening word ("LE Roy") in normal case, a drop cap printed as a picture
+  (Florian) read from the image's alt text and the verses wrapped beside it
+  rejoined, titles printed in capitals set in
   sentence case (proper nouns kept, judged by how the corpus capitalises them).
 * **One copy of each poem**: a poem already taken (same author and first
   line) is not taken again from another collection or edition.
 * **Editions**: the one Wikisource has proofread, preferring the last the poet
   saw through the press. Each collection's choice is in `recueils.py`.
+
+## Published ids
+
+`ids_publicados.json` pins the ids of poems whose title or first verse was
+corrected after release (the 1.0.0 Florian fables lacked their first letter).
+Never remove an entry; add one whenever a published poem's opening changes.
 
 ## Output: `poemas_fr.json`
 

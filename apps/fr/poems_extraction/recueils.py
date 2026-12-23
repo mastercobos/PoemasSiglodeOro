@@ -528,6 +528,11 @@ CORRECTIONS = {
     # Two alexandrines run together on one line.
     ('Alphonse de Lamartine', 'Épitaphe des prisonniers français'): [
         (r'rêve\. (?=Patience)', 'rêve.\n')],
+    # The picture of the drop cap is a U; its alt text on Wikisource says N,
+    # which then passes for a repeat of the "n" after it.
+    ('Florian', 'L’Enfant et le Miroir'): [(r'\AN enfant', 'Un enfant')],
+    # A verse wrapped beside the drop cap, before a proper noun.
+    ('Florian', 'Les Deux Chats'): [(r'fameux\nRodilard', 'fameux Rodilard')],
 }
 
 
