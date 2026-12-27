@@ -1,0 +1,3 @@
+ M ios/Flutter/AppFrameworkInfo.plist
+ M ios/Runner.xcodeproj/project.pbxproj
+ M ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme

@@ -1,0 +1,11 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-27 20:28:52.535 E  Runner[13992:c96e] [com.apple.UIKit:UIFocus] <compose failure [shared UUID]>
+2026-12-27 20:28:52.615 E  Runner[13992:c96e] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) <compose failure [shared UUID]>
+2026-12-27 20:28:52.753 E  Runner[13992:c96e] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) <compose failure [shared UUID]>
+2026-12-27 20:28:54.949 E  Runner[13992:ca0e] [com.apple.app_launch_measurement:General] <compose failure [shared UUID]>
+2026-12-27 20:28:55.166 E  Runner[13992:c96e] [com.apple.UIKit:TrackingElementWindowController] <compose failure [shared UUID]>
+2026-12-27 20:28:55.184 E  Runner[13992:c96e] [com.apple.BoardServices:XPCErrors] <compose failure [shared UUID]>
+2026-12-27 20:28:56.082 E  Runner[13992:ca0c] [com.apple.app_launch_measurement:General] <compose failure [shared UUID]>
+2026-12-27 20:28:56.504 E  Runner[13992:ca0c] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) <compose failure [shared UUID]>
+2026-12-27 20:28:56.504 E  Runner[13992:ca0e] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) <compose failure [shared UUID]>
+2026-12-27 20:28:58.162 E  Runner[13992:c96e] [com.apple.UIKit:UIFocus] <compose failure [shared UUID]>

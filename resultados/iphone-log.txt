@@ -1,0 +1,11 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-27 20:20:03.810 E  Runner[9858:88fc] [com.apple.UIKit:UIFocus] <compose failure [shared UUID]>
+2026-12-27 20:20:03.908 E  Runner[9858:88fc] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) <compose failure [shared UUID]>
+2026-12-27 20:20:04.289 E  Runner[9858:88fc] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) <compose failure [shared UUID]>
+2026-12-27 20:20:05.659 E  Runner[9858:88fc] [com.apple.BoardServices:XPCErrors] <compose failure [shared UUID]>
+2026-12-27 20:20:05.710 E  Runner[9858:89e3] [com.apple.app_launch_measurement:General] <compose failure [shared UUID]>
+2026-12-27 20:20:06.364 E  Runner[9858:89e6] [com.apple.app_launch_measurement:General] <compose failure [shared UUID]>
+2026-12-27 20:20:07.186 E  Runner[9858:89e6] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) <compose failure [shared UUID]>
+2026-12-27 20:20:07.186 E  Runner[9858:89e4] [com.apple.storekit:Default] <compose failure [shared UUID]>
+2026-12-27 20:20:07.187 E  Runner[9858:89e3] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) <compose failure [shared UUID]>
+2026-12-27 20:20:10.223 E  Runner[9858:88fc] [com.apple.UIKit:UIFocus] <compose failure [shared UUID]>
