@@ -1,0 +1,101 @@
+# Launch test on iOS 27 simulators: builds each app with Xcode 27, opens it on
+# an iPhone and an iPad and checks it is still running a while later. A debug
+# build (all a simulator runs): it does not replace TestFlight on a device.
+# Results are committed to resultados/ on this branch.
+name: prueba-ios
+on:
+  push:
+    branches: [prueba-ios]
+permissions:
+  contents: read
+env:
+  FLUTTER: 3.50.4
+jobs:
+  probar:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nombre: es-build10, app: es, ref: 43e5d5348701d0b6834b0c37b09e719d0b2f208a, id: com.manucobos.poemario }
+          - { nombre: es-build11, app: es, ref: 8aa7a6db06b2e55bb02119f605438d867a2da885, id: com.manucobos.poemario }
+          - { nombre: fr-build1, app: fr, ref: 0889cd7fc7476346dd9328b7f159feeb3366d789, id: com.manucobos.poesiefrancaise }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - name: Flutter y Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcodebuild -version
+          git clone -q --depth 1 -b "$FLUTTER" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Compilar
+        working-directory: apps/${{ matrix.app }}
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/res"
+          flutter build ios --simulator --debug 2>&1 | tee "$RUNNER_TEMP/build.log" || {
+            tail -60 "$RUNNER_TEMP/build.log" > "$RUNNER_TEMP/res/error-compilacion.txt"; exit 1; }
+          git status --short -- ios > "$RUNNER_TEMP/res/cambios-de-flutter.txt"
+      - name: Abrir en los simuladores
+        working-directory: apps/${{ matrix.app }}
+        env:
+          ID: ${{ matrix.id }}
+          NOMBRE: ${{ matrix.nombre }}
+        run: |
+          R="$RUNNER_TEMP/res"; APP=build/ios/iphonesimulator/Runner.app
+          {
+            echo "app: $NOMBRE"
+            echo "version: $(plutil -extract CFBundleShortVersionString raw $APP/Info.plist) ($(plutil -extract CFBundleVersion raw $APP/Info.plist))"
+            echo "sdk: $(plutil -extract DTSDKName raw $APP/Info.plist)"
+          } > "$R/resultado.txt"
+          probar() {
+            tipo=$1; modelo=$2
+            udid=$(xcrun simctl list devices available -j | python3 -c '
+          import json,sys
+          d=json.load(sys.stdin)["devices"]
+          print(next(x["udid"] for k,v in d.items() if k.endswith("iOS-27-2") for x in v if x["name"]==sys.argv[1]))' "$modelo") || {
+              echo "$tipo: SIN SIMULADOR ($modelo)" >> "$R/resultado.txt"; return; }
+            xcrun simctl bootstatus "$udid" -b >/dev/null
+            xcrun simctl install "$udid" "$APP"
+            pid=$(xcrun simctl launch "$udid" "$ID" 2>"$R/$tipo-launch.txt" | awk '{print $NF}')
+            sleep 60
+            if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then e=ABIERTA; else e=CERRADA; fi
+            echo "$tipo ($modelo, iOS 27.2): $e" >> "$R/resultado.txt"
+            xcrun simctl io "$udid" screenshot "$R/$tipo.png" || true
+            xcrun simctl spawn "$udid" log show --last 4m --style compact \
+              --predicate 'process == "Runner" AND (messageType == fault OR messageType == error OR eventMessage CONTAINS "UIScene" OR eventMessage CONTAINS "Terminating")' \
+              2>/dev/null | cut -c1-600 | head -60 > "$R/$tipo-log.txt" || true
+            xcrun simctl shutdown "$udid"
+          }
+          probar iphone "iPhone 17"
+          probar ipad "iPad Air 11-inch (M4)"
+          for f in $(ls ~/Library/Logs/DiagnosticReports/Runner*.ips 2>/dev/null | head -2); do
+            head -c 60000 "$f" > "$R/$(basename "$f")"; done
+          cat "$R/resultado.txt"
+          echo "::notice title=$NOMBRE::$(grep -E '^(iphone|ipad)' "$R/resultado.txt" | paste -sd ' ' -)"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ${{ matrix.nombre }}
+          path: ${{ runner.temp }}/res
+  guardar:
+    needs: probar
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: resultados
+      - run: |
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -f resultados
+          git commit -qm "Resultados de la prueba en simulador"
+          git push
