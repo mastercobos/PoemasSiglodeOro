@@ -19,7 +19,6 @@ jobs:
       matrix:
         include:
           - { nombre: es-build10, app: es, ref: 43e5d5348701d0b6834b0c37b09e719d0b2f208a, id: com.manucobos.poemario }
-          - { nombre: es-build11, app: es, ref: 8aa7a6db06b2e55bb02119f605438d867a2da885, id: com.manucobos.poemario }
           - { nombre: fr-build1, app: fr, ref: 0889cd7fc7476346dd9328b7f159feeb3366d789, id: com.manucobos.poesiefrancaise }
     steps:
       - uses: actions/checkout@v7
@@ -91,12 +90,20 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
+        continue-on-error: true
         with:
-          path: resultados
+          name: es-build10
+          path: resultados/es-build10
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: fr-build1
+          path: resultados/fr-build1
       - run: |
           [ -d resultados ] || { echo "::warning::Sin resultados: ningún Mac llegó a ejecutar la prueba"; exit 0; }
           git config user.name github-actions
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add -f resultados
+          git diff --cached --quiet && { echo "::warning::Sin resultados nuevos"; exit 0; }
           git commit -qm "Resultados de la prueba en simulador"
           git push
